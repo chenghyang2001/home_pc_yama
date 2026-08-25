@@ -1,0 +1,11 @@
+.env
+credentials.json
+token.json
+*.stackdump
+core
+*.core
+*.dmp
+*~
+*.swp
+.DS_Store
+Thumbs.db
