@@ -9,3 +9,6 @@ core
 *.swp
 .DS_Store
 Thumbs.db
+
+# Claude Code 每次 prompt 覆寫的 session 暫存狀態（機器特定，不入版控）
+.claude/session-state.md
