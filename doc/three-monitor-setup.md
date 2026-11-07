@@ -1,56 +1,67 @@
-# 家用機 Yama-Desktop 三螢幕設定筆記
+# 家用機 Yama-Desktop 螢幕設定筆記
 
-> 建立日期：2026-08-22
+> 建立日期：2026-08-22（當時是三螢幕）
+> **最後更新：2026-11-07 —— 目前是「兩螢幕」配置**
 > 主機：Yama-Desktop（Windows 10 Home 19045）
 > 顯示核心：Intel(R) HD Graphics 530（Skylake 內顯）+ USB 外接顯示卡
 > 相關文件：[remote-desktop-setup-sop.md](remote-desktop-setup-sop.md)
 
+> ℹ️ **檔名沿革**：這份文件原本叫 `three-monitor-setup.md`，因為建立時是三螢幕。
+> 2026-11-07 已縮減為兩螢幕，但檔名保留不改 —— `summary-02-sessions/2026-08-22/session8-summary.md`
+> 連到這個路徑，改名會讓當日快照的連結斷掉。**以內容為準，不要被檔名誤導。**
+
 ---
 
-## 一、三螢幕總覽
+## 一、螢幕總覽（2026-11-07 現況）
 
 | # | 螢幕 | 尺寸 | 接法 | 目前模式 | 角色 |
 | --- | ------ | ------ | ------ | --------- | ------ |
-| 1 | **MSI MD272XP** | 27"（60×33 cm） | Intel HD 530 → **HDMI** | **1080 × 1920 @ 59Hz（直立）** | **主螢幕** |
-| 2 | **ASUS VS238** | 23.1"（51×29 cm） | Intel HD 530 → **DisplayPort** | 1920 × 1080 @ 60Hz（橫向） | 副螢幕 |
-| 3 | **Acer EK271 G** | 27"（60×33 cm） | **USB 3.0 轉接器** → HDMI | 1920 × 1080 @ 60Hz（橫向） | 副螢幕（USB） |
+| 1 | **Acer EK271 G** | 27" | Intel HD 530 → **HDMI** | 1920 × 1080 @ 59Hz（橫向） | **主螢幕** |
+| 2 | **AOpen 22SA2Q** | 21.5" | **USB 3.0 轉接器** → HDMI | 1920 × 1080 @ 60Hz（橫向） | 副螢幕（USB） |
 
 ### 硬體識別碼（保固／報修用）
 
-| 螢幕 | EDID ID | 序號 | 製造 |
-| ------ | --------- | ------ | ------ |
-| MSI MD272XP | `MSI50B1` | `PB1HJ95600145` | 2025 年第 25 週 |
-| ASUS VS238 | `ACI23FA` | `B8LMTF048344` | 2011 年第 32 週 |
-| Acer EK271 G | `MAC0100` | `352501F983W01` | 2025 年第 25 週 |
+| 螢幕 | EDID ID | 備註 |
+| ------ | --------- | ------ |
+| Acer EK271 G | `ACR0DF0` | 序號 `352501F983W01`、2025 年第 25 週 |
+| AOpen 22SA2Q | `MAC0100` | 這是**轉接器虛擬顯示器**的 ID，不是面板自己的；原生 1920×1080 |
 
-> 註：ASUS VS238 是 2011 年的機器，已服役 15 年，是三台裡最舊的一台。
+### 已移除的螢幕（歷史）
+
+| 螢幕 | 原接法 | 狀態 |
+| ------ | --------- | ------ |
+| MSI MD272XP | HDMI（直立 1080×1920，曾是主螢幕） | **2026-11-07 使用者主動移除** |
+| ASUS VS238 | DisplayPort | 已不在線（2011 年機，服役 15 年） |
+
+> ⚠️ 2026-08-22 版文件寫「USB 轉接器上接的是 Acer EK271 G」。
+> **現在不是了** —— Acer 已改接 Intel 原生 HDMI 並升為主螢幕，USB 轉接器上換成 AOpen 22SA2Q。
 
 ---
 
 ## 二、桌面排列
 
-虛擬桌面總範圍：**4920 × 1920**（X 軸從 -1920 到 3000）
+虛擬桌面總範圍：**3840 × 1080**（X 軸從 -1920 到 1920）
 
 ```
-   X=-1920            X=0        X=1080              X=3000
-      +------------------+---------+------------------+
-      |                  |  MSI    |                  |
-      |   Acer EK271 G   |  MD272XP|   ASUS VS238     |
-      |   1920 x 1080    |  直立   |   1920 x 1080    |
-      |   （USB 外接）    | 1080 x  |  （DisplayPort） |
-      |                  |  1920   |                  |
-      |                  | ★主螢幕 |                  |
-      +------------------+---------+------------------+
-        DISPLAY5           DISPLAY1      DISPLAY2
+   X=-1920                    X=0                    X=1920
+      +--------------------------+--------------------------+
+      |                          |                          |
+      |     AOpen 22SA2Q         |     Acer EK271 G         |
+      |     1920 x 1080          |     1920 x 1080          |
+      |     （USB 外接）          |     （Intel HDMI）        |
+      |                          |     ★主螢幕              |
+      +--------------------------+--------------------------+
+            DISPLAY5                      DISPLAY2
 ```
 
-- 中間的 **MSI MD272XP 是直立擺放**（旋轉 90 度），適合看長文件／程式碼／對話紀錄
-- 左邊是 USB 外接的 Acer，右邊是最老的 ASUS
-- 只有中間那台高度是 1920，所以虛擬桌面高度被撐到 1920
+- **USB 那台在主螢幕左邊**（X 為負值）。這點很重要：`pc-console` skill 的 WT 版預設
+  `wt_side=right`，在這台會找不到目標螢幕，必須設 `wt_side=left`
+  （見 `~/workspace/console/machines/Yama-Desktop.conf`）。
+- Y 軸不是 0 而是 357 —— 兩台高度相同但 Windows 把 USB 那台垂直置中對齊，屬正常。
 
 ---
 
-## 三、USB 轉 HDMI 那台（Acer EK271 G）的完整技術細節
+## 三、USB 轉 HDMI 那台的完整技術細節
 
 這台最容易出問題，單獨記錄。
 
@@ -64,6 +75,7 @@
 | 隨附軟體 | **USM USB Display v2.0.1.7.3**（發行者 MS = MacroSilicon） |
 | 安裝路徑 | `C:\Program Files\USM USB Display\` |
 | 安裝日期 | 2025-10-16 |
+| 目前接的螢幕 | **AOpen 22SA2Q**（21.5"，原生 1920×1080） |
 
 ### 3-2 這個轉接器在系統中的四個介面
 
@@ -89,7 +101,7 @@ Windows 桌面畫面
    ↓  libusb0.dll / libusb0 服務  ← 走 USB 傳輸
    ↓  MS Idd Device × 3          ← 虛擬顯示卡（indirectdisplaydriver0/1/2.inf）
    ↓  USB 線 → MS9132 轉接器 → HDMI
-   ↓  Acer EK271 G
+   ↓  AOpen 22SA2Q
 ```
 
 已安裝的驅動（`pnputil /enum-drivers`）：
@@ -100,15 +112,22 @@ Windows 桌面畫面
 | `oem16.inf` | `indirectdisplaybus.inf` | 虛擬顯示器匯流排 |
 | `oem17/18/19.inf` | `indirectdisplaydriver0/1/2.inf` | 三張虛擬顯示卡（最多支援 3 個 USB 螢幕） |
 
-### 3-4 ★ 曾發生的故障：接上去但完全沒畫面
+### 3-4 ★ 故障案例：接上去但完全沒畫面（已發生兩次）
 
-**發生時間**：2026-08-22 早上
+**症狀**：轉接器插在 USB3 埠、螢幕接了 HDMI，但螢幕完全沒訊號，Windows 顯示設定裡也看不到這台螢幕。
 
-**症狀**：轉接器插在 USB3 埠、螢幕接了 HDMI，但螢幕完全沒訊號，Windows 顯示設定裡也看不到第三台螢幕。
+**根本原因（兩次都一樣）**：**`WinUsbDisplay.exe` 這支常駐程式沒有在跑**。
 
-**根本原因**：**`WinUsbDisplay.exe` 這支常駐程式沒有在跑**，而且它**沒有被登記在開機自動啟動清單裡**，所以每次重開機後都不會自己起來。
+| 次數 | 日期 | 當時的開機自啟捷徑狀態 |
+| ---- | ------ | ------ |
+| 第 1 次 | 2026-08-22 | 從來沒建立過 |
+| 第 2 次 | **2026-11-07** | **曾經建立過，但捷徑整個消失了** |
 
-**當時的關鍵診斷證據**：
+> 🔁 **這是會復發的故障**。第 2 次發生時，`shell:startup` 裡只剩 `ClaudeDictation.lnk`，
+> 2026-08-22 建的 `USM USB Display.lnk` 不見了（推測被清理工具／防毒／Windows 更新清掉）。
+> **所以「已做永久修復」不等於一勞永逸，排查時一定要重新確認捷徑還在。**
+
+**關鍵診斷證據（故障時）**：
 
 ```
 三張虛擬顯示卡都在、Status 都是 OK，但底下一個螢幕子裝置都沒有：
@@ -119,6 +138,7 @@ Windows 桌面畫面
 
 > 💡 **診斷心法**：裝置管理員顯示 `Status = OK` 只代表**驅動載入成功**，不代表**功能鏈路通了**。
 > 判斷 Windows 到底認不認得這台螢幕，要看虛擬顯示卡有沒有長出 `DISPLAY\...` 子裝置（`DEVPKEY_Device_Children`）。
+> 同理，`Get-PnpDevice` 查到 6 個 `VID_345F` 介面全部 `OK`，也**不代表有畫面**。
 
 **修復後的正常狀態**：
 
@@ -128,7 +148,7 @@ MS\IDDBUS1\...           -> (無)   ← 備用，未使用，正常
 MS\IDDBUS2\...           -> (無)   ← 備用，未使用，正常
 ```
 
-### 3-5 ★ 已做的永久修復：開機自動啟動
+### 3-5 永久修復：開機自動啟動
 
 在**啟動資料夾**建立捷徑（`shell:startup`）：
 
@@ -139,19 +159,27 @@ MS\IDDBUS2\...           -> (無)   ← 備用，未使用，正常
   視窗樣式 : 最小化（開機時不彈視窗擋畫面）
 ```
 
+用 PowerShell 一行重建（捷徑再次消失時直接貼這段）：
+
+```powershell
+$s = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\USM USB Display.lnk")
+$s.TargetPath = 'C:\Program Files\USM USB Display\WinUsbDisplay.exe'
+$s.WorkingDirectory = 'C:\Program Files\USM USB Display'
+$s.WindowStyle = 7
+$s.Save()
+```
+
 **為什麼選啟動資料夾，而不是工作排程器或登錄檔 Run 鍵**：
 
 這支程式必須跑在**互動式桌面 session** 裡（它要抓桌面畫面來編碼傳輸），工作排程器預設的 Session 0 服務環境抓不到畫面。啟動資料夾天生就在使用者登入後的桌面 session 執行，是這類「螢幕鏡射／擷取」程式最不容易出錯的位置。
 
 另一個好處是**可逆性**：想停用直接去 `shell:startup` 刪掉捷徑就好，不用碰登錄檔或排程器。
 
-**已做過端對端實測**：砍掉執行中的程序 → 用捷徑重新拉起 → 確認虛擬顯示卡重新接上 `DISPLAY\MAC0100` → 螢幕恢復 1920×1080。
-
 ---
 
 ## 四、故障排除
 
-### 第三台螢幕（Acer）沒畫面時，照這個順序查
+### USB 螢幕沒畫面時，照這個順序查
 
 1. **先確認程式有沒有在跑**（九成是這個問題）
 
@@ -165,13 +193,15 @@ MS\IDDBUS2\...           -> (無)   ← 備用，未使用，正常
    Start-Process "C:\Program Files\USM USB Display\WinUsbDisplay.exe" -WorkingDirectory "C:\Program Files\USM USB Display"
    ```
 
+   **啟動後順手確認 `shell:startup` 的捷徑還在**（見 3-4，這個捷徑會自己消失）。
+
 2. **確認 USB 裝置有被抓到**
 
    ```powershell
    Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like '*345F*' } | Select-Object Status, Class, FriendlyName
    ```
 
-   應該看到 5 筆（Composite + MI_00/01/03/04）。完全沒有 → 是 USB 線／埠／轉接器本身的問題。
+   應該看到 6 筆（Composite + MI_00/01/03/04 + HID 子裝置）。完全沒有 → 是 USB 線／埠／轉接器本身的問題。
 
 3. **確認虛擬顯示卡有接上螢幕**（最關鍵的判斷點）
 
@@ -189,11 +219,12 @@ MS\IDDBUS2\...           -> (無)   ← 備用，未使用，正常
 
    ```powershell
    Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorID | ForEach-Object {
-     ($_.UserFriendlyName | Where-Object { $_ -ne 0 } | ForEach-Object { [char]$_ }) -join ''
+     $n = ($_.UserFriendlyName | Where-Object { $_ -ne 0 } | ForEach-Object { [char]$_ }) -join ''
+     "$n  <- $($_.InstanceName)"
    }
    ```
 
-   正常應該列出三台：`ASUS VS238` / `MSI MD272XP` / `EK271 G`
+   正常應該列出兩台：`EK271 G`（`ACR0DF0`，原生 HDMI）／`22SA2Q`（`MAC0100`，USB）
 
 5. **程式的錯誤記錄**（回報原廠技術支援用）
 
@@ -203,11 +234,24 @@ MS\IDDBUS2\...           -> (無)   ← 備用，未使用，正常
 
    也可以執行 `C:\Program Files\USM USB Display\logpath.Bat` 直接開啟。
 
-### 解析度不對時
+### ★ 解析度卡在 1280×720 時
 
-USB 螢幕開起來預設可能是 **1280 × 720**（虛擬顯示卡回報的偏好模式就是 720p，不是螢幕真實原生解析度）。
+**每次重新啟動 `WinUsbDisplay.exe` 後都可能發生。**
 
-到「設定 → 系統 → 顯示器 → 選第 3 號螢幕 → 顯示器解析度」改成 **1920 × 1080** 即可。重啟 `WinUsbDisplay.exe` 後通常會自己記住。
+原因：虛擬顯示卡回報的「偏好模式」就是 1280×720，而且 `dxdiag` 的 **Native Mode 也會跟著顯示 1280×720**
+—— 這**不是**螢幕真實原生解析度（AOpen 22SA2Q 原生是 1920×1080），不要被 dxdiag 誤導。
+
+**手動改**：設定 → 系統 → 顯示器 → 選 USB 那台 → 顯示器解析度 → **1920 × 1080**
+
+**程式化改**（2026-11-07 實測可用）：用 Python ctypes 呼叫 `ChangeDisplaySettingsExW`，
+先 `EnumDisplaySettingsW` 列舉出 `1920×1080 / 32bit` 的 DEVMODE，再整個丟回去套用，
+`CDS_UPDATEREGISTRY`（0x01）會一併寫進登錄檔。回傳 0 = 成功。
+
+> 🪤 **踩坑（2026-11-07）**：裝置名稱 `\\.\DISPLAY5` 經過 bash heredoc 傳進 Python 時
+> **會被吃掉一個反斜線**，變成 `\.\DISPLAY5`，於是 `EnumDisplaySettingsW` 一律回 0 筆、
+> 且**不報任何錯**——和 `EnumDisplayDevices` 那個坑的症狀幾乎一樣，很容易誤判成 API 不支援。
+> **解法**：用 `B = chr(92)` 組字串（`B+B+"."+B+"DISPLAY5"`），完全避開跳脫層。
+> **驗證法**：先拿主螢幕 `DISPLAY2` 當對照組，它有 400+ 個模式；如果連它都回 0，那就是字串錯了，不是螢幕的問題。
 
 ---
 
@@ -215,7 +259,7 @@ USB 螢幕開起來預設可能是 **1280 × 720**（虛擬顯示卡回報的偏
 
 | 目的 | 指令 |
 | ------ | ------ |
-| 三螢幕排列座標／主螢幕 | `Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens` |
+| 螢幕排列座標／主螢幕 | `Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::AllScreens` |
 | 螢幕型號／序號／製造年份 | `Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorID` |
 | 螢幕實體尺寸 | `Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorBasicDisplayParams` |
 | 接法（HDMI/DP/USB） | `Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorConnectionParams` |
@@ -226,8 +270,11 @@ USB 螢幕開起來預設可能是 **1280 × 720**（虛擬顯示卡回報的偏
 
 `VideoOutputTechnology` 代碼對照：`4`=DVI、`5`=HDMI、`10`=DisplayPort External、`11`=DisplayPort Embedded、`16`=Indirect Wired
 
-> 踩坑筆記：想用 `EnumDisplayDevices` 這支 Win32 API 把 `\\.\DISPLAY1/2/5` 對應到實體型號，在 PowerShell 裡用 `Add-Type` + `[ref]` 傳 struct 會靜默失敗（回傳 false，不報錯）。
-> **`dxdiag /t` 是更省事可靠的替代方案**，它的 Display Devices 區塊直接把「顯示卡 → Monitor Model → Current Mode → Output Type」串在一起。
+> 踩坑筆記：想用 `EnumDisplayDevices` 這支 Win32 API 把 `\\.\DISPLAY2/5` 對應到實體型號，
+> 在 PowerShell 裡用 `Add-Type` + `[ref]` 傳 struct 會靜默失敗（回傳 false，不報錯）。
+> **`dxdiag /t` 是更省事可靠的替代方案**，它的 Display Devices 區塊直接把
+> 「顯示卡 → Monitor Model → Current Mode → Output Type」串在一起。
+> 但 **Native Mode 欄位對 USB 虛擬顯示器不可信**（見四之「解析度卡在 1280×720」）。
 
 ---
 
@@ -236,21 +283,29 @@ USB 螢幕開起來預設可能是 **1280 × 720**（虛擬顯示卡回報的偏
 1. **USB 螢幕不適合播影片或遊戲**
    畫面要經過 CPU 壓縮（libyuv）再走 USB 傳輸，會掉幀、有延遲。拿來放文件、監控視窗、聊天視窗最合適。
 
-2. **Intel HD 530 只有兩個原生輸出在用**
-   MSI 走 HDMI、ASUS 走 DisplayPort。第三台完全靠 USB 外掛，不佔用內顯的輸出埠。
+2. **Intel HD 530 目前只用一個原生輸出**
+   Acer EK271 G 走 HDMI。DisplayPort 空著（原本接 ASUS VS238，已移除），要加第三台可直接插。
 
 3. **三張虛擬顯示卡只用了一張**
    `indirectdisplaydriver1/2` 是備用的，理論上可以再接兩台 USB 螢幕，但 CPU 壓縮負擔會疊加。
 
-4. **重開機後若還是沒畫面**
-   先確認啟動資料夾的捷徑還在（`shell:startup`）。某些清理工具或防毒軟體會清掉啟動項。
+4. **開機自啟捷徑會自己消失** → 見 3-4，這是已復發兩次的問題，排查時必查。
 
-5. **ASUS VS238 已 15 年機齡**（2011 年製）
-   是三台裡最可能先壞的一台，壞了直接換即可，接在 DisplayPort 上。
+5. **USB 螢幕在主螢幕左邊（X 負值）**
+   任何「把視窗丟到副螢幕」的工具都要注意方向。`pc-console` skill 需設 `wt_side=left`。
 
 ---
 
-## 附錄：本次診斷的完整時間軸（2026-08-22）
+## 七、變更紀錄
+
+| 日期 | 變更 |
+| ------ | ------ |
+| 2026-08-22 | 建立文件。當時三螢幕：MSI MD272XP（HDMI，直立，主）／ASUS VS238（DP）／Acer EK271 G（USB）。修復第 1 次「USB 無畫面」並建立開機自啟捷徑。 |
+| 2026-11-07 | 縮減為兩螢幕：MSI MD272XP 由使用者移除、ASUS VS238 已不在線；Acer EK271 G 改接 Intel 原生 HDMI 並升為主螢幕；USB 轉接器改接 AOpen 22SA2Q。修復第 2 次「USB 無畫面」（開機自啟捷徑消失）並重建捷徑；USB 螢幕解析度由 1280×720 改為 1920×1080。 |
+
+---
+
+## 附錄：第 1 次診斷的完整時間軸（2026-08-22）
 
 | 時間 | 事件 |
 | ------ | ------ |
@@ -260,3 +315,14 @@ USB 螢幕開起來預設可能是 **1280 × 720**（虛擬顯示卡回報的偏
 | 07:12:12 | 啟動 `WinUsbDisplay.exe`（PID 14232）→ **第三螢幕上線**（初始 1280×720） |
 | 07:17:42 | 建立開機自啟捷徑 |
 | ~07:19 | 端對端實測：砍程序 → 捷徑重啟（PID 9048）→ 螢幕恢復 1920×1080 |
+
+## 附錄：第 2 次診斷的時間軸（2026-11-07）
+
+| 時間 | 事件 |
+| ------ | ------ |
+| ~14:16 | 回報 USB 轉 HDMI 沒輸出，懷疑驅動沒裝好 |
+| ~14:17 | 確認**不是驅動問題**：6 個 `VID_345F` 介面全部 `Status=OK`，但三張虛擬顯示卡子裝置皆空 |
+| 14:17:43 | 啟動 `WinUsbDisplay.exe`（PID 4952）→ `DISPLAY\MAC0100` 掛上，畫面出現（1280×720） |
+| ~14:18 | 發現 `shell:startup` 的捷徑已消失 → 重建 |
+| ~14:19 | dxdiag 確認 USB 上的螢幕已換成 AOpen 22SA2Q；MSI／ASUS 皆不在線 |
+| ~14:31 | 用 ctypes `ChangeDisplaySettingsExW` 將 USB 螢幕改為 1920×1080（回傳 0 成功） |
